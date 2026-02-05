@@ -15,6 +15,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.PopupMenu;
+import androidx.appcompat.view.ContextThemeWrapper;
 
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
@@ -224,7 +225,8 @@ public class ConnectionsFragment extends RecyclerFragment
     }
 
     private void showPopupMenu(View view, final int position) {
-        PopupMenu popup = new PopupMenu(getActivity(), view);
+        ContextThemeWrapper wrapper = new ContextThemeWrapper(getActivity(), R.style.CustomPopupMenuDark);
+        PopupMenu popup = new PopupMenu(wrapper, view);
 
         popup.getMenuInflater().inflate(R.menu.popup_connections, popup.getMenu());
         popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {

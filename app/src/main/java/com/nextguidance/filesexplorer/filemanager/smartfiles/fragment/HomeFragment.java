@@ -312,6 +312,9 @@ public class HomeFragment extends RecyclerFragment implements HomeAdapter.OnItem
                         cleanRAM();
                     } else if (item.commonInfo.rootInfo.rootId.equals("more")) {
                         CategoryMoreFragment.show(getFragmentManager());
+                    } else if (item.commonInfo.rootInfo.rootId.equals("videos_root")) {
+                        Intent intent = new Intent(getActivity(), com.nextguidance.filesexplorer.filemanager.smartfiles.activities.VideosActivity.class);
+                        startActivity(intent);
                     } else {
                         // Proper root ko open karein
                         DocumentsActivity activity = ((DocumentsActivity) getActivity());

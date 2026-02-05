@@ -175,7 +175,7 @@ public class DocumentsActivity extends BaseActivity implements MenuItem.OnMenuIt
 
     private boolean mInAnalysis = false;
     private String mAnalysisTitle = "Analysis";
-    private static final boolean SHOW_NATIVE_ADS = false;
+    private static final boolean SHOW_NATIVE_ADS = true;
 
     private boolean mShowAsDialog;
 
@@ -235,6 +235,12 @@ public class DocumentsActivity extends BaseActivity implements MenuItem.OnMenuIt
         }
         setUpStatusBar();
 
+        // Initialize Ad IDs
+        vocsy.ads.AdsHandler.getInstance(this);
+        vocsy.ads.AdsHandler.bannerId = getString(R.string.admob_banner);
+        vocsy.ads.AdsHandler.nativeId = getString(R.string.admob_native);
+        vocsy.ads.AdsHandler.interstitialId = getString(R.string.admob_interstitial);
+
         setContentView(R.layout.activity);
 
         mRoots = DocumentsApplication.getRootsCache(this);
@@ -266,7 +272,15 @@ public class DocumentsActivity extends BaseActivity implements MenuItem.OnMenuIt
                 return false;
             }
         });
-        mBottomNav.setSelectedItemId(R.id.nav_home);
+        if (getIntent().getBooleanExtra("SHOW_CLEAN", false)) {
+            mBottomNav.setSelectedItemId(R.id.nav_clean);
+            CleanTabFragment.show(getSupportFragmentManager());
+        } else if (getIntent().getBooleanExtra("SHOW_FILES", false)) {
+            mBottomNav.setSelectedItemId(R.id.nav_files);
+            AnalysisDetailFragment.showInternalStorage(getSupportFragmentManager());
+        } else {
+            mBottomNav.setSelectedItemId(R.id.nav_home);
+        }
 
         mSelectionBar = findViewById(R.id.selection_actions);
         mPasteBar = findViewById(R.id.paste_actions);
@@ -396,6 +410,8 @@ public class DocumentsActivity extends BaseActivity implements MenuItem.OnMenuIt
         }, 4000);*/
         
         loadHomeInterstitial(false);
+        
+        // Initialize Ad IDs
         loadBannerAd();
     }
     
@@ -415,11 +431,12 @@ public class DocumentsActivity extends BaseActivity implements MenuItem.OnMenuIt
                 mAdView.setAdSize(adSize);
                 
                 AdRequest adRequest = new AdRequest.Builder().build();
+                Log.d("AdMob", "Loading Banner Ad with ID: " + getString(R.string.admob_banner));
                 mAdView.setAdListener(new com.google.android.gms.ads.AdListener() {
                     @Override
                     public void onAdFailedToLoad(@NonNull com.google.android.gms.ads.LoadAdError loadAdError) {
                         super.onAdFailedToLoad(loadAdError);
-                        Log.e("AdMob", "Banner Ad failed: " + loadAdError.getMessage());
+                        Log.e("AdMob", "Banner Ad failed to load: " + loadAdError.getMessage() + " (Code: " + loadAdError.getCode() + ")");
                     }
 
                     @Override
@@ -429,6 +446,8 @@ public class DocumentsActivity extends BaseActivity implements MenuItem.OnMenuIt
                     }
                 });
                 mAdView.loadAd(adRequest);
+            } else {
+                Log.e("AdMob", "banner_container not found!");
             }
         } catch (Exception e) {
             Log.e("DocumentsActivity", "Error loading banner ad", e);
@@ -1875,7 +1894,34 @@ public class DocumentsActivity extends BaseActivity implements MenuItem.OnMenuIt
                                     CastUtils.buildMediaInfo(doc, getRoots().getPrimaryRoot()));
                             invalidateMenu();
                         } else {
-                            startActivity(view);
+                            // Internal Viewer Routing
+                            String mimeType = doc.mimeType;
+                            Uri dataUri = view.getData();
+
+                            if (mimeType.startsWith("video/") || mimeType.startsWith("audio/")) {
+                                Intent intent = new Intent(this, com.nextguidance.filesexplorer.filemanager.smartfiles.activities.VideoPlayerActivity.class);
+                                intent.setData(dataUri);
+                                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                startActivity(intent);
+                            } else if (mimeType.startsWith("image/")) {
+                                Intent intent = new Intent(this, com.nextguidance.filesexplorer.filemanager.smartfiles.activities.ImageViewerActivity.class);
+                                intent.setData(dataUri);
+                                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                startActivity(intent);
+                            } else if (mimeType.startsWith("application/pdf") || 
+                                     mimeType.contains("msword") || 
+                                     mimeType.contains("officedocument") || 
+                                     mimeType.contains("ms-excel") || 
+                                     mimeType.contains("ms-powerpoint") ||
+                                     mimeType.equals("text/plain")) {
+                                
+                                Intent intent = new Intent(this, com.nextguidance.filesexplorer.filemanager.smartfiles.activities.DocumentViewerActivity.class);
+                                intent.setData(dataUri);
+                                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                startActivity(intent);
+                            } else {
+                                startActivity(view);
+                            }
                         }
                     } catch (Exception e) {
                         CrashReportingManager.logException(e);

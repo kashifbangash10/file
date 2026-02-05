@@ -9,6 +9,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.PopupMenu;
+import androidx.appcompat.view.ContextThemeWrapper;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -181,7 +182,8 @@ public class QueueFragment extends RecyclerFragment implements OnItemClickListen
     };
 
     void onPopupMenuClick(final View view, final int position) {
-        final PopupMenu popup = new PopupMenu(view.getContext(), view);
+        ContextThemeWrapper wrapper = new ContextThemeWrapper(view.getContext(), R.style.CustomPopupMenuDark);
+        final PopupMenu popup = new PopupMenu(wrapper, view);
         popup.inflate(R.menu.queue_context);
         popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
             @Override

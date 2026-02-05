@@ -965,6 +965,22 @@ public class StandaloneActivity extends BaseActivity {
                  finish();
                  return;
             }
+
+            // Internal Document Viewer (Word, Excel, PDF, Text)
+            if (mimeType.startsWith("application/pdf") || 
+                mimeType.contains("msword") || 
+                mimeType.contains("officedocument") || 
+                mimeType.contains("ms-excel") || 
+                mimeType.contains("ms-powerpoint") ||
+                mimeType.equals("text/plain")) {
+                
+                Intent intent = new Intent(this, com.nextguidance.filesexplorer.filemanager.smartfiles.activities.DocumentViewerActivity.class);
+                intent.setData(fileUri);
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(intent);
+                finish();
+                return;
+            }
             
             // Open with appropriate app, excluding ourselves
             Intent viewIntent = new Intent(Intent.ACTION_VIEW);

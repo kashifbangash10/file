@@ -193,6 +193,21 @@
             android:theme="@style/Theme.AppCompat.NoActionBar"
             android:exported="false" />
 
+        <activity
+            android:name="com.nextguidance.filesexplorer.filemanager.smartfiles.activities.DocumentViewerActivity"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:exported="true" />
+
+        <activity
+            android:name="com.nextguidance.filesexplorer.filemanager.smartfiles.activities.VideosActivity"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:exported="false" />
+
+        <activity
+            android:name="com.nextguidance.filesexplorer.filemanager.smartfiles.activities.FolderDetailActivity"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:exported="false" />
+
         <!-- Video Player Alias -->
         <activity-alias
             android:name="com.nextguidance.filesexplorer.filemanager.smartfiles.VideoPlayerAlias"
@@ -240,11 +255,12 @@
             android:name="com.nextguidance.filesexplorer.filemanager.smartfiles.DocumentViewerAlias"
             android:label="File Manager - Viewer"
             android:icon="@drawable/ic_launcher"
-            android:targetActivity="com.nextguidance.filesexplorer.filemanager.smartfiles.StandaloneActivity"
+            android:targetActivity="com.nextguidance.filesexplorer.filemanager.smartfiles.activities.DocumentViewerActivity"
             android:exported="true">
-            <intent-filter>
+            <intent-filter android:priority="100">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
                 <data android:mimeType="application/pdf" />
                 <data android:mimeType="application/msword" />
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />

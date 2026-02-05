@@ -46,8 +46,20 @@ import com.nextguidance.filesexplorer.filemanager.smartfiles.misc.Utils;
 import com.nextguidance.filesexplorer.filemanager.smartfiles.server.SimpleWebServer;
 
 import android.app.Application;
+import android.os.Bundle;
+import android.util.Log;
 import com.google.android.gms.ads.MobileAds;
 import com.google.firebase.FirebaseApp;
+import androidx.lifecycle.ProcessLifecycleOwner;
+import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LifecycleObserver;
+import androidx.lifecycle.OnLifecycleEvent;
+import androidx.annotation.NonNull;
+import com.google.android.gms.ads.AdError;
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.FullScreenContentCallback;
+import com.google.android.gms.ads.LoadAdError;
+import com.google.android.gms.ads.appopen.AppOpenAd;
 
 public class DocumentsApplication extends Application {
     private static final long PROVIDER_ANR_TIMEOUT = 20 * DateUtils.SECOND_IN_MILLIS;
@@ -65,6 +77,10 @@ public class DocumentsApplication extends Application {
 
     private SimpleWebServer simpleWebServer;
     private boolean isStarted;
+    private AppOpenAd appOpenAd = null;
+    private AppOpenAd.AppOpenAdLoadCallback loadCallback;
+    private Activity currentActivity;
+    private static boolean isShowingAd = false;
     private Casty mCasty;
 
     public static RootsCache getRootsCache(Context context) {
@@ -118,6 +134,9 @@ public class DocumentsApplication extends Application {
         }
         
         MobileAds.initialize(this, initializationStatus -> {});
+        
+        // Initialize App Open Ads
+        initializeAppOpenAds();
         
         sInstance = this;
         final ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
@@ -180,4 +199,108 @@ public class DocumentsApplication extends Application {
             }
         }
     };
+    
+    private void initializeAppOpenAds() {
+        registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
+            @Override
+            public void onActivityCreated(@NonNull Activity activity, Bundle savedInstanceState) {}
+            
+            @Override
+            public void onActivityStarted(@NonNull Activity activity) {
+                currentActivity = activity;
+            }
+            
+            @Override
+            public void onActivityResumed(@NonNull Activity activity) {
+                currentActivity = activity;
+            }
+            
+            @Override
+            public void onActivityPaused(@NonNull Activity activity) {}
+            
+            @Override
+            public void onActivityStopped(@NonNull Activity activity) {}
+            
+            @Override
+            public void onActivitySaveInstanceState(@NonNull Activity activity, @NonNull Bundle outState) {}
+            
+            @Override
+            public void onActivityDestroyed(@NonNull Activity activity) {
+                currentActivity = null;
+            }
+        });
+        
+        ProcessLifecycleOwner.get().getLifecycle().addObserver(new LifecycleObserver() {
+            @OnLifecycleEvent(Lifecycle.Event.ON_START)
+            public void onMoveToForeground() {
+                showAppOpenAd();
+            }
+        });
+        
+        fetchAppOpenAd();
+    }
+    
+    private void fetchAppOpenAd() {
+        if (appOpenAd != null) {
+            return;
+        }
+        
+        loadCallback = new AppOpenAd.AppOpenAdLoadCallback() {
+            @Override
+            public void onAdLoaded(@NonNull AppOpenAd ad) {
+                appOpenAd = ad;
+                Log.d("AppOpenAd", "App Open Ad loaded successfully");
+            }
+            
+            @Override
+            public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
+                Log.e("AppOpenAd", "Failed to load App Open Ad: " + loadAdError.getMessage());
+            }
+        };
+        
+        AdRequest request = new AdRequest.Builder().build();
+        AppOpenAd.load(
+            this,
+            getString(R.string.admob_app_open),
+            request,
+            AppOpenAd.APP_OPEN_AD_ORIENTATION_PORTRAIT,
+            loadCallback
+        );
+    }
+    
+    private void showAppOpenAd() {
+        if (isShowingAd || appOpenAd == null || currentActivity == null) {
+            fetchAppOpenAd();
+            return;
+        }
+        
+        // Don't show on SplashActivity
+        if (currentActivity instanceof SplashActivity) {
+            return;
+        }
+        
+        appOpenAd.setFullScreenContentCallback(new FullScreenContentCallback() {
+            @Override
+            public void onAdDismissedFullScreenContent() {
+                appOpenAd = null;
+                isShowingAd = false;
+                fetchAppOpenAd();
+            }
+            
+            @Override
+            public void onAdFailedToShowFullScreenContent(@NonNull AdError adError) {
+                appOpenAd = null;
+                isShowingAd = false;
+                Log.e("AppOpenAd", "Failed to show: " + adError.getMessage());
+            }
+            
+            @Override
+            public void onAdShowedFullScreenContent() {
+                isShowingAd = true;
+                Log.d("AppOpenAd", "App Open Ad shown");
+            }
+        });
+        
+        appOpenAd.show(currentActivity);
+    }
 }
