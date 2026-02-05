@@ -194,6 +194,11 @@ public class ConnectionsFragment extends RecyclerFragment
         setListShown(false);
 
         LoaderManager.getInstance(getActivity()).restartLoader(mLoaderId, null, mCallbacks);
+        
+        // Update action bar to show proper title and back arrow
+        if (getActivity() instanceof com.nextguidance.filesexplorer.filemanager.smartfiles.DocumentsActivity) {
+            ((com.nextguidance.filesexplorer.filemanager.smartfiles.DocumentsActivity) getActivity()).updateActionBar();
+        }
 
     }
 

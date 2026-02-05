@@ -200,12 +200,12 @@
 
         <activity
             android:name="com.nextguidance.filesexplorer.filemanager.smartfiles.activities.VideosActivity"
-            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:theme="@style/DocumentsTheme"
             android:exported="false" />
 
         <activity
             android:name="com.nextguidance.filesexplorer.filemanager.smartfiles.activities.FolderDetailActivity"
-            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:theme="@style/DocumentsTheme"
             android:exported="false" />
 
         <!-- Video Player Alias -->

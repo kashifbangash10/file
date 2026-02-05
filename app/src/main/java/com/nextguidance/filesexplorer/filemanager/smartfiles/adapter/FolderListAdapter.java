@@ -14,12 +14,12 @@ import com.nextguidance.filesexplorer.filemanager.smartfiles.R;
 import com.nextguidance.filesexplorer.filemanager.smartfiles.fragment.FoldersTabFragment;
 import java.util.List;
 
-public class FolderGridAdapter extends RecyclerView.Adapter<FolderGridAdapter.ViewHolder> {
+public class FolderListAdapter extends RecyclerView.Adapter<FolderListAdapter.ViewHolder> {
 
     private Context context;
     private List<FoldersTabFragment.FolderModel> folderList;
 
-    public FolderGridAdapter(Context context, List<FoldersTabFragment.FolderModel> folderList) {
+    public FolderListAdapter(Context context, List<FoldersTabFragment.FolderModel> folderList) {
         this.context = context;
         this.folderList = folderList;
     }
@@ -27,7 +27,7 @@ public class FolderGridAdapter extends RecyclerView.Adapter<FolderGridAdapter.Vi
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(context).inflate(R.layout.item_folder_grid, parent, false);
+        View view = LayoutInflater.from(context).inflate(R.layout.item_folder_list, parent, false);
         return new ViewHolder(view);
     }
 

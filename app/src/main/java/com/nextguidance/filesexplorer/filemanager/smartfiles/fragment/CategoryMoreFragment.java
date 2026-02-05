@@ -157,7 +157,7 @@ public class CategoryMoreFragment extends Fragment implements HomeAdapter.OnItem
     public void onItemClick(HomeAdapter.ViewHolder item, View view, int position) {
         if (getActivity() instanceof DocumentsActivity) {
             DocumentsActivity activity = (DocumentsActivity) getActivity();
-            activity.onRootPicked(item.commonInfo.rootInfo, null);
+            activity.onRootPicked(item.commonInfo.rootInfo, true, false);
         }
     }
 

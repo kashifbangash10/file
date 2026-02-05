@@ -413,6 +413,16 @@ public class DocumentsActivity extends BaseActivity implements MenuItem.OnMenuIt
         
         // Initialize Ad IDs
         loadBannerAd();
+        
+        if (getIntent().getBooleanExtra("SHOW_FILES", false)) {
+            if (mBottomNav != null) {
+                mBottomNav.setSelectedItemId(R.id.nav_files);
+            }
+        } else if (getIntent().getBooleanExtra("SHOW_CLEAN", false)) {
+            if (mBottomNav != null) {
+                mBottomNav.setSelectedItemId(R.id.nav_clean);
+            }
+        }
     }
     
     // removeSplashOverlay removed
@@ -476,6 +486,16 @@ public class DocumentsActivity extends BaseActivity implements MenuItem.OnMenuIt
             }
         }
         super.onNewIntent(intent);
+        
+        if (intent.getBooleanExtra("SHOW_FILES", false)) {
+            if (mBottomNav != null) {
+                mBottomNav.setSelectedItemId(R.id.nav_files);
+            }
+        } else if (intent.getBooleanExtra("SHOW_CLEAN", false)) {
+            if (mBottomNav != null) {
+                mBottomNav.setSelectedItemId(R.id.nav_clean);
+            }
+        }
     }
 
     @Override
@@ -894,7 +914,7 @@ public class DocumentsActivity extends BaseActivity implements MenuItem.OnMenuIt
         } else {
             if (mState.stack.size() <= 1) {
                 if (null != root) {
-                    if (root.isHome()) {
+                    if (root.isHome() && "Home".equals(root.title)) {
                         setTitle("Home");
                         if (mDrawerToggle != null) {
                             mDrawerToggle.setDrawerIndicatorEnabled(true);
@@ -1678,11 +1698,17 @@ public class DocumentsActivity extends BaseActivity implements MenuItem.OnMenuIt
     }
 
     public void onRootPicked(RootInfo root, boolean closeDrawer) {
+        onRootPicked(root, closeDrawer, true);
+    }
+
+    public void onRootPicked(RootInfo root, boolean closeDrawer, boolean clearBackStack) {
         if (mActionMode || isNavigationLocked()) {
             return;
         }
         try {
-            getSupportFragmentManager().popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+            if (clearBackStack) {
+                getSupportFragmentManager().popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+            }
 
             if (null == root) {
                 return;

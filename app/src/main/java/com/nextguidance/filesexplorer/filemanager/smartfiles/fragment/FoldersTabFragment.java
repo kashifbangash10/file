@@ -13,7 +13,7 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.nextguidance.filesexplorer.filemanager.smartfiles.R;
-import com.nextguidance.filesexplorer.filemanager.smartfiles.adapter.FolderGridAdapter;
+import com.nextguidance.filesexplorer.filemanager.smartfiles.adapter.FolderListAdapter;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -23,7 +23,7 @@ import java.util.Set;
 public class FoldersTabFragment extends Fragment {
 
     private RecyclerView recyclerView;
-    private FolderGridAdapter adapter;
+    private FolderListAdapter adapter;
     private List<FolderModel> folderList = new ArrayList<>();
 
     @Nullable
@@ -31,9 +31,9 @@ public class FoldersTabFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_videos_tab, container, false);
         recyclerView = view.findViewById(R.id.recycler_view);
-        recyclerView.setLayoutManager(new GridLayoutManager(getContext(), 3));
+        recyclerView.setLayoutManager(new androidx.recyclerview.widget.LinearLayoutManager(getContext()));
         
-        adapter = new FolderGridAdapter(getContext(), folderList);
+        adapter = new FolderListAdapter(getContext(), folderList);
         recyclerView.setAdapter(adapter);
 
         loadFolders();

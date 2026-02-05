@@ -109,6 +109,11 @@ public class TransferFragment extends RecyclerFragment
         });
         setListAdapter(mAdapter);
         showRecyclerView();
+        
+        // Update action bar to show proper title and back arrow
+        if (getActivity() instanceof com.nextguidance.filesexplorer.filemanager.smartfiles.DocumentsActivity) {
+            ((com.nextguidance.filesexplorer.filemanager.smartfiles.DocumentsActivity) getActivity()).updateActionBar();
+        }
 
     }
 

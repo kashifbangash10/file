@@ -113,6 +113,11 @@ public class QueueFragment extends RecyclerFragment implements OnItemClickListen
         mAdapter = new QueueAdapter(casty.getMediaQueue(), iconHelper);
         mAdapter.setOnItemClickListener(this);
         setListAdapter(mAdapter);
+        
+        // Update action bar to show proper title and back arrow
+        if (getActivity() instanceof com.nextguidance.filesexplorer.filemanager.smartfiles.DocumentsActivity) {
+            ((com.nextguidance.filesexplorer.filemanager.smartfiles.DocumentsActivity) getActivity()).updateActionBar();
+        }
     }
 
     @Override

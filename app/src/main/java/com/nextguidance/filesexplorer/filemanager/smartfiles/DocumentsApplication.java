@@ -50,16 +50,16 @@ import android.os.Bundle;
 import android.util.Log;
 import com.google.android.gms.ads.MobileAds;
 import com.google.firebase.FirebaseApp;
-import androidx.lifecycle.ProcessLifecycleOwner;
-import androidx.lifecycle.Lifecycle;
-import androidx.lifecycle.LifecycleObserver;
-import androidx.lifecycle.OnLifecycleEvent;
-import androidx.annotation.NonNull;
-import com.google.android.gms.ads.AdError;
+import com.google.android.gms.ads.appopen.AppOpenAd;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.LoadAdError;
-import com.google.android.gms.ads.appopen.AppOpenAd;
+import com.google.android.gms.ads.AdError;
+import androidx.annotation.NonNull;
+import androidx.lifecycle.ProcessLifecycleOwner;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
+import java.util.Date;
 
 public class DocumentsApplication extends Application {
     private static final long PROVIDER_ANR_TIMEOUT = 20 * DateUtils.SECOND_IN_MILLIS;
@@ -78,9 +78,9 @@ public class DocumentsApplication extends Application {
     private SimpleWebServer simpleWebServer;
     private boolean isStarted;
     private AppOpenAd appOpenAd = null;
-    private AppOpenAd.AppOpenAdLoadCallback loadCallback;
     private Activity currentActivity;
     private static boolean isShowingAd = false;
+    private long loadTime = 0;
     private Casty mCasty;
 
     public static RootsCache getRootsCache(Context context) {
@@ -133,10 +133,10 @@ public class DocumentsApplication extends Application {
             AnalyticsManager.intialize(getApplicationContext());
         }
         
-        MobileAds.initialize(this, initializationStatus -> {});
-        
-        // Initialize App Open Ads
-        initializeAppOpenAds();
+        MobileAds.initialize(this, initializationStatus -> {
+            // Initialize App Open Ads after MobileAds is ready
+            initializeAppOpenAds();
+        });
         
         sInstance = this;
         final ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
@@ -213,6 +213,8 @@ public class DocumentsApplication extends Application {
             @Override
             public void onActivityResumed(@NonNull Activity activity) {
                 currentActivity = activity;
+                // Try to show ad when a new activity is resumed (helps show after splash)
+                showAppOpenAd();
             }
             
             @Override
@@ -226,13 +228,15 @@ public class DocumentsApplication extends Application {
             
             @Override
             public void onActivityDestroyed(@NonNull Activity activity) {
-                currentActivity = null;
+                if (currentActivity == activity) {
+                    currentActivity = null;
+                }
             }
         });
         
-        ProcessLifecycleOwner.get().getLifecycle().addObserver(new LifecycleObserver() {
-            @OnLifecycleEvent(Lifecycle.Event.ON_START)
-            public void onMoveToForeground() {
+        ProcessLifecycleOwner.get().getLifecycle().addObserver(new DefaultLifecycleObserver() {
+            @Override
+            public void onStart(@NonNull LifecycleOwner owner) {
                 showAppOpenAd();
             }
         });
@@ -240,16 +244,22 @@ public class DocumentsApplication extends Application {
         fetchAppOpenAd();
     }
     
-    private void fetchAppOpenAd() {
-        if (appOpenAd != null) {
+    public void fetchAppOpenAd() {
+        if (isAdAvailable()) {
             return;
         }
         
-        loadCallback = new AppOpenAd.AppOpenAdLoadCallback() {
+        AppOpenAd.AppOpenAdLoadCallback loadCallback = new AppOpenAd.AppOpenAdLoadCallback() {
             @Override
             public void onAdLoaded(@NonNull AppOpenAd ad) {
                 appOpenAd = ad;
+                loadTime = (new Date()).getTime();
                 Log.d("AppOpenAd", "App Open Ad loaded successfully");
+                
+                // If we are in foreground and ad is newly loaded, try showing it
+                if (currentActivity != null && !(currentActivity instanceof SplashActivity)) {
+                    showAppOpenAd();
+                }
             }
             
             @Override
@@ -259,23 +269,39 @@ public class DocumentsApplication extends Application {
         };
         
         AdRequest request = new AdRequest.Builder().build();
+        String adUnitId = getString(R.string.admob_app_open);
+        Log.d("AppOpenAd", "Fetching App Open Ad with ID: " + adUnitId);
+        
         AppOpenAd.load(
             this,
-            getString(R.string.admob_app_open),
+            adUnitId,
             request,
             AppOpenAd.APP_OPEN_AD_ORIENTATION_PORTRAIT,
             loadCallback
         );
     }
     
-    private void showAppOpenAd() {
-        if (isShowingAd || appOpenAd == null || currentActivity == null) {
+    private boolean isAdAvailable() {
+        return appOpenAd != null && wasLoadTimeLessThanNHoursAgo(4);
+    }
+    
+    private boolean wasLoadTimeLessThanNHoursAgo(long numHours) {
+        long dateDifference = (new Date()).getTime() - loadTime;
+        long numMilliSecondsPerHour = 3600000;
+        return (dateDifference < (numMilliSecondsPerHour * numHours));
+    }
+    
+    public void showAppOpenAd() {
+        if (isShowingAd) {
+            return;
+        }
+
+        if (!isAdAvailable()) {
             fetchAppOpenAd();
             return;
         }
         
-        // Don't show on SplashActivity
-        if (currentActivity instanceof SplashActivity) {
+        if (currentActivity == null || currentActivity instanceof SplashActivity) {
             return;
         }
         
@@ -288,10 +314,11 @@ public class DocumentsApplication extends Application {
             }
             
             @Override
-            public void onAdFailedToShowFullScreenContent(@NonNull AdError adError) {
+            public void onAdFailedToShowFullScreenContent(@NonNull com.google.android.gms.ads.AdError adError) {
                 appOpenAd = null;
                 isShowingAd = false;
                 Log.e("AppOpenAd", "Failed to show: " + adError.getMessage());
+                fetchAppOpenAd();
             }
             
             @Override

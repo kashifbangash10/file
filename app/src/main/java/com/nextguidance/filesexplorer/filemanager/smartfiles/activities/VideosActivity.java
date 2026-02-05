@@ -30,6 +30,12 @@ import android.widget.TextView;
 import android.widget.Toast;
 import java.util.Collections;
 import java.util.Comparator;
+import android.widget.FrameLayout;
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
+import android.util.DisplayMetrics;
+import android.util.Log;
 
 public class VideosActivity extends AppCompatActivity {
 
@@ -41,6 +47,7 @@ public class VideosActivity extends AppCompatActivity {
     private static final String KEY_IS_GRID = "isGridView";
     private View toolbarContent;
     private SearchView searchView;
+    private AdView mAdView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -107,6 +114,7 @@ public class VideosActivity extends AppCompatActivity {
         setupSearch();
 
         loadPrefs();
+        loadBannerAd();
     }
 
     private void showSearch() {
@@ -218,6 +226,54 @@ public class VideosActivity extends AppCompatActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void loadBannerAd() {
+        try {
+            mAdView = new AdView(this);
+            mAdView.setAdUnitId(getString(R.string.admob_banner));
+            
+            FrameLayout container = findViewById(R.id.banner_container);
+            if (container != null) {
+                container.removeAllViews();
+                container.addView(mAdView);
+                
+                AdSize adSize = getAdSize();
+                mAdView.setAdSize(adSize);
+                
+                AdRequest adRequest = new AdRequest.Builder().build();
+                Log.d("AdMob", "Loading Banner Ad in VideosActivity with ID: " + getString(R.string.admob_banner));
+                mAdView.setAdListener(new com.google.android.gms.ads.AdListener() {
+                    @Override
+                    public void onAdFailedToLoad(@NonNull com.google.android.gms.ads.LoadAdError loadAdError) {
+                        super.onAdFailedToLoad(loadAdError);
+                        Log.e("AdMob", "Banner Ad failed to load: " + loadAdError.getMessage() + " (Code: " + loadAdError.getCode() + ")");
+                    }
+
+                    @Override
+                    public void onAdLoaded() {
+                        super.onAdLoaded();
+                        Log.d("AdMob", "Banner Ad loaded successfully in VideosActivity!");
+                    }
+                });
+                mAdView.loadAd(adRequest);
+            } else {
+                Log.e("AdMob", "banner_container not found in VideosActivity!");
+            }
+        } catch (Exception e) {
+            Log.e("AdMob", "Error loading banner ad in VideosActivity: " + e.getMessage());
+        }
+    }
+
+    private AdSize getAdSize() {
+        DisplayMetrics outMetrics = new DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getMetrics(outMetrics);
+
+        float widthPixels = outMetrics.widthPixels;
+        float density = outMetrics.density;
+
+        int adWidth = (int) (widthPixels / density);
+        return AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, adWidth);
     }
 
     private static class VideosPagerAdapter extends FragmentStateAdapter {
