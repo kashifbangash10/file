@@ -321,6 +321,11 @@ public class HomeFragment extends RecyclerFragment implements HomeAdapter.OnItem
                     } else if (item.commonInfo.rootInfo.rootId.equals("audio_root")) {
                         Intent intent = new Intent(getActivity(), com.nextguidance.filesexplorer.filemanager.smartfiles.activities.AudioActivity.class);
                         startActivity(intent);
+                    } else if (item.commonInfo.rootInfo.rootId.equals("documents_root") || 
+                               item.commonInfo.rootInfo.rootId.equals("documents") ||
+                               item.commonInfo.rootInfo.title.toLowerCase().equals("documents")) {
+                        Intent intent = new Intent(getActivity(), com.nextguidance.filesexplorer.filemanager.smartfiles.activities.FileDocumentsActivity.class);
+                        startActivity(intent);
                     } else {
                         // Proper root ko open karein
                         DocumentsActivity activity = ((DocumentsActivity) getActivity());

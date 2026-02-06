@@ -228,6 +228,16 @@
             android:theme="@style/DocumentsTheme"
             android:exported="false" />
 
+        <activity
+            android:name="com.nextguidance.filesexplorer.filemanager.smartfiles.activities.FileDocumentsActivity"
+            android:theme="@style/DocumentsTheme"
+            android:exported="false" />
+
+        <activity
+            android:name="com.nextguidance.filesexplorer.filemanager.smartfiles.activities.PdfViewerActivity"
+            android:theme="@style/Theme.AppCompat.NoActionBar"
+            android:exported="false" />
+
         <!-- Video Player Alias -->
         <activity-alias
             android:name="com.nextguidance.filesexplorer.filemanager.smartfiles.VideoPlayerAlias"
