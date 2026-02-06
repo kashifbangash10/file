@@ -213,8 +213,6 @@ public class DocumentsApplication extends Application {
             @Override
             public void onActivityResumed(@NonNull Activity activity) {
                 currentActivity = activity;
-                // Try to show ad when a new activity is resumed (helps show after splash)
-                showAppOpenAd();
             }
             
             @Override
@@ -255,11 +253,6 @@ public class DocumentsApplication extends Application {
                 appOpenAd = ad;
                 loadTime = (new Date()).getTime();
                 Log.d("AppOpenAd", "App Open Ad loaded successfully");
-                
-                // If we are in foreground and ad is newly loaded, try showing it
-                if (currentActivity != null && !(currentActivity instanceof SplashActivity)) {
-                    showAppOpenAd();
-                }
             }
             
             @Override
